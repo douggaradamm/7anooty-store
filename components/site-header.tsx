@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Menu } from "lucide-react";
+import { ArrowUpRight, LayoutDashboard, Menu } from "lucide-react";
 import { getSettings } from "@/lib/data";
 import { getLocale } from "@/lib/i18n-server";
 import { t } from "@/lib/i18n";
@@ -12,9 +12,9 @@ export async function SiteHeader() {
     <header className="site-header">
       <Link href="/" className="brand-lockup" aria-label={settings.store_name + " home"}>
         {settings.logo_url ? (
-          <span className="brand-logo"><img src={settings.logo_url} alt="" /></span>
+          <span className="brand-logo header-brand-mark"><img src={settings.logo_url} alt="" /></span>
         ) : (
-          <span className="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span className="brand-logo header-brand-mark"><img src="/brand-7-neon.png" alt="" /></span>
         )}
         <span>{settings.store_name}</span>
       </Link>
@@ -27,6 +27,9 @@ export async function SiteHeader() {
       <div className="header-actions">
         <LocaleSwitcher locale={locale} />
         <CartCount label={t(locale, "cart")} />
+        <Link className="admin-quick-link" href="/admin" aria-label={t(locale, "admin")}>
+          <LayoutDashboard size={15} /><span>{t(locale, "admin")}</span>
+        </Link>
         <Link className="button button-dark header-cta" href="/shop">
           {t(locale, "browse")} <ArrowUpRight size={15} />
         </Link>
@@ -38,6 +41,7 @@ export async function SiteHeader() {
             <Link href="/about">{t(locale, "about")}</Link>
             <Link href="/contact">{t(locale, "contact")}</Link>
             <Link href="/cart">{t(locale, "cart")}</Link>
+            <Link href="/admin">{t(locale, "admin")}</Link>
           </nav>
         </details>
       </div>

@@ -14,7 +14,7 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
     <main className="login-page">
       <Link className="login-back" href="/"><ArrowLeft size={15} />7anooty storefront</Link>
       <div className="login-card">
-        <div className="login-mark"><span className="brand-symbol"><i></i><i></i><i></i></span><ShieldCheck size={19} /></div>
+        <div className="login-mark"><span className="brand-logo login-brand-mark"><img src="/brand-7-neon.png" alt="7anooty" /></span><ShieldCheck size={19} /></div>
         <p className="eyebrow">7ANOOTY / PRIVATE AREA</p>
         <h1>{t(locale, "adminLogin")}</h1>
         <p className="login-copy">Sign in with the administrator account created in Supabase.</p>

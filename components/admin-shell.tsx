@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutDashboard, Package, Layers3, ShoppingCart, Users, PanelsTopLeft, Settings2, LogOut, ArrowUpRight } from "lucide-react";
+import { LayoutDashboard, Package, PackagePlus, Layers3, ShoppingCart, Users, PanelsTopLeft, Settings2, LogOut, ArrowUpRight } from "lucide-react";
 import { logoutAdminAction } from "@/app/actions";
 import type { Locale } from "@/lib/types";
 import { t } from "@/lib/i18n";
@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 const navItems = [
   { href: "/admin/overview", key: "overview" as const, icon: LayoutDashboard },
   { href: "/admin/products", key: "products" as const, icon: Package },
+  { href: "/admin/products/new", key: "addProduct" as const, icon: PackagePlus },
   { href: "/admin/categories", key: "categories" as const, icon: Layers3 },
   { href: "/admin/orders", key: "orders" as const, icon: ShoppingCart },
   { href: "/admin/customers", key: "customers" as const, icon: Users },
@@ -24,7 +25,7 @@ export function AdminShell({ children, locale, active, email, title }: {
   return (
     <div className="admin-layout">
       <aside className="admin-sidebar">
-        <Link href="/admin/overview" className="admin-brand"><span className="brand-symbol"><i></i><i></i><i></i></span><span>7anooty</span><small>ADMIN</small></Link>
+        <Link href="/admin/overview" className="admin-brand"><span className="brand-logo admin-brand-mark"><img src="/brand-7-neon.png" alt="" /></span><span>7anooty</span><small>ADMIN</small></Link>
         <div className="admin-sidebar-label">Workspace</div>
         <nav className="admin-nav" aria-label="Admin navigation">
           {navItems.map((item) => {
@@ -45,7 +46,7 @@ export function AdminShell({ children, locale, active, email, title }: {
         <main className="admin-content">{children}</main>
       </div>
       <details className="admin-mobile-menu">
-        <summary><span className="brand-symbol"><i></i><i></i><i></i></span><span>Admin menu</span></summary>
+        <summary><span className="brand-logo admin-brand-mark"><img src="/brand-7-neon.png" alt="" /></span><span>Admin menu</span></summary>
         <nav>
           {navItems.map((item) => {
             const Icon = item.icon;
