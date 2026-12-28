@@ -7,6 +7,7 @@ import {
   type SiteSettings,
 } from "@/lib/types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { STARTER_CATEGORIES, STARTER_PRODUCTS } from "@/lib/starter-products";
 
 export async function getSettings(): Promise<SiteSettings> {
   const client = await createServerSupabaseClient();
@@ -24,7 +25,7 @@ export async function getHomepageContent(): Promise<HomepageContent> {
 
 export async function getCategories(featuredOnly = false): Promise<Category[]> {
   const client = await createServerSupabaseClient();
-  if (!client) return [];
+  if (!client) return featuredOnly ? STARTER_CATEGORIES.filter((category) => category.is_featured) : STARTER_CATEGORIES;
   let query = client.from("categories").select("id,name,slug,description,image_url,is_featured,is_visible").eq("is_visible", true).order("name");
   if (featuredOnly) query = query.eq("is_featured", true);
   const { data, error } = await query;
@@ -42,7 +43,25 @@ export async function getProducts(options?: {
   pageSize?: number;
 }): Promise<{ products: Product[]; count: number }> {
   const client = await createServerSupabaseClient();
-  if (!client) return { products: [], count: 0 };
+  if (!client) {
+    let products = STARTER_PRODUCTS.filter((item) => item.status === "published");
+    if (options?.featuredOnly) products = products.filter((item) => item.is_featured);
+    if (options?.search?.trim()) {
+      const term = options.search.trim().toLocaleLowerCase();
+      products = products.filter((item) => item.name.toLocaleLowerCase().includes(term));
+    }
+    if (options?.category) products = products.filter((item) => item.category_id === options.category);
+    if (typeof options?.min === "number" && Number.isFinite(options.min)) products = products.filter((item) => item.price >= options.min!);
+    if (typeof options?.max === "number" && Number.isFinite(options.max)) products = products.filter((item) => item.price <= options.max!);
+    if (options?.sort === "price-asc") products = products.slice().sort((a, b) => a.price - b.price);
+    else if (options?.sort === "price-desc") products = products.slice().sort((a, b) => b.price - a.price);
+    else products = products.slice().reverse();
+    const page = Math.max(1, options?.page || 1);
+    const pageSize = Math.min(48, Math.max(1, options?.pageSize || 12));
+    const count = products.length;
+    const from = (page - 1) * pageSize;
+    return { products: products.slice(from, from + pageSize), count };
+  }
   const page = Math.max(1, options?.page || 1);
   const pageSize = Math.min(48, Math.max(1, options?.pageSize || 12));
   let query = client.from("products")
@@ -74,7 +93,7 @@ export async function getAllProductsForAdmin(search = ""): Promise<Product[]> {
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   const client = await createServerSupabaseClient();
-  if (!client) return null;
+  if (!client) return STARTER_PRODUCTS.find((product) => product.slug === slug) || null;
   const { data } = await client.from("products")
     .select("*, category:categories(id,name,slug), product_images(id,image_url,alt_text,position), product_variations(id,name,sku,price_delta,stock_quantity,is_available)")
     .eq("slug", slug)
@@ -108,3 +127,4 @@ export function formatMoney(amount: number, currency = "MAD", locale = "en") {
     return amount.toFixed(2) + " " + currency;
   }
 }
+

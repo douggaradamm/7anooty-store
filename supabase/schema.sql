@@ -71,6 +71,52 @@ create table if not exists public.product_variations (
   created_at timestamptz not null default now()
 );
 
+-- Starter catalog for the new store. Prices are in MAD; slugs keep this safe to rerun.
+insert into public.categories (name, slug, description, image_url, is_featured, is_visible)
+values
+  ('Perfumes', 'perfumes', 'Everyday scents and small fragrance gifts.', '/products/category-perfumes.svg', true, true),
+  ('Toys & Games', 'toys-games', 'Playful picks for little explorers.', '/products/category-toys.svg', true, true)
+on conflict (slug) do update set
+  name = excluded.name,
+  description = excluded.description,
+  image_url = excluded.image_url,
+  is_featured = excluded.is_featured,
+  is_visible = excluded.is_visible;
+
+insert into public.products
+  (category_id, name, slug, description, price, compare_at_price, stock_quantity, is_available, is_featured, status)
+select c.id, sample.name, sample.slug, sample.description, sample.price, sample.compare_at_price,
+  sample.stock_quantity, true, sample.is_featured, 'published'
+from (values
+  ('perfumes', 'Atlas Amber Eau de Parfum · 100 ml', 'atlas-amber-eau-de-parfum-100ml', 'A warm everyday fragrance with amber, soft spice, and a smooth woody finish.', 189::numeric, 229::numeric, 14, true),
+  ('perfumes', 'Rose & Musk Eau de Parfum · 50 ml', 'rose-musk-eau-de-parfum-50ml', 'A soft rose opening settles into clean musk for a light, comfortable daily scent.', 145::numeric, 179::numeric, 18, true),
+  ('perfumes', 'Oud Perfume Oil · 12 ml', 'oud-perfume-oil-12ml', 'A compact roll-on oil with a rich oud-inspired scent, easy to carry through the day.', 79::numeric, null::numeric, 25, true),
+  ('perfumes', 'Fresh Citrus Body Mist · 100 ml', 'fresh-citrus-body-mist-100ml', 'A bright, clean body mist with a fresh citrus feel for quick everyday refreshes.', 69::numeric, null::numeric, 20, false),
+  ('toys-games', 'Build & Create Block Set · 48 pcs', 'build-create-block-set-48-pcs', 'A 48-piece building set for open-ended stacking, sorting, and make-believe play.', 129::numeric, 159::numeric, 10, true),
+  ('toys-games', 'Mini RC Drift Car', 'mini-rc-drift-car', 'A compact remote-control car made for quick turns and indoor racing fun.', 199::numeric, null::numeric, 8, true),
+  ('toys-games', 'Plush Bunny Buddy', 'plush-bunny-buddy', 'A soft, huggable bunny companion for playtime, story time, and gifting.', 99::numeric, 119::numeric, 16, false),
+  ('toys-games', 'Wooden Shape Sorter', 'wooden-shape-sorter', 'A simple wooden shape sorter for hands-on matching and early problem-solving.', 139::numeric, null::numeric, 12, false)
+) as sample(category_slug, name, slug, description, price, compare_at_price, stock_quantity, is_featured)
+join public.categories c on c.slug = sample.category_slug
+on conflict (slug) do nothing;
+
+insert into public.product_images (product_id, image_url, alt_text, position)
+select p.id, sample.image_url, sample.alt_text, 0
+from (values
+  ('atlas-amber-eau-de-parfum-100ml', '/products/atlas-amber.svg', 'A dark amber perfume bottle on a charcoal background'),
+  ('rose-musk-eau-de-parfum-50ml', '/products/rose-musk.svg', 'A pale glass perfume bottle with a simple rose label'),
+  ('oud-perfume-oil-12ml', '/products/oud-roll-on.svg', 'A small dark roll-on perfume oil bottle'),
+  ('fresh-citrus-body-mist-100ml', '/products/citrus-mist.svg', 'A minimal light-toned bottle of citrus body mist'),
+  ('build-create-block-set-48-pcs', '/products/block-set.svg', 'A tidy arrangement of chunky building blocks'),
+  ('mini-rc-drift-car', '/products/rc-car.svg', 'A small remote-control drift car shown from the front'),
+  ('plush-bunny-buddy', '/products/plush-bunny.svg', 'A soft plush bunny toy with long ears'),
+  ('wooden-shape-sorter', '/products/shape-sorter.svg', 'A small wooden shape sorter with four geometric pieces')
+) as sample(slug, image_url, alt_text)
+join public.products p on p.slug = sample.slug
+where not exists (
+  select 1 from public.product_images existing where existing.product_id = p.id and existing.position = 0
+);
+
 create table if not exists public.customers (
   id uuid primary key default gen_random_uuid(),
   name text not null check (length(trim(name)) between 1 and 160),
@@ -473,3 +519,4 @@ grant execute on function public.place_store_order(jsonb, jsonb, numeric, text) 
 -- 2) Copy that user's UUID and run:
 -- insert into public.admin_members (user_id, role) values ('USER_UUID_HERE', 'admin');
 -- The public app intentionally has no registration route.
+

@@ -1,6 +1,6 @@
 # 7anooty store
 
-A Next.js App Router storefront and admin dashboard foundation for a local store. It starts with an empty catalog, uses MAD, and reads public catalog/content from Supabase. The dashboard has no public registration route.
+A Next.js App Router storefront and admin dashboard for a local store. It shows a small starter catalog in MAD and reads the saved catalog/content from Supabase when the project is connected. The dashboard has no public registration route.
 
 ## Requirements
 
@@ -48,4 +48,5 @@ English, French, and Arabic UI labels are included. Arabic sets document directi
 ## Important configuration note
 
 This workspace has no Supabase credentials yet. Until you configure the two variables above and run the SQL, live catalog writes, login, image uploads, and checkout persistence remain unavailable. Nothing is stored in a temporary product array.
+
 
