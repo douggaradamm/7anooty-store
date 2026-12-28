@@ -78,6 +78,7 @@ export type StoreOrder = {
   status: OrderStatus;
   total: number;
   subtotal: number;
+  delivery_fee: number;
   currency: string;
   customer_name: string;
   customer_email: string | null;
