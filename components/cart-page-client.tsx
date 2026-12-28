@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Minus, Plus, Trash2 } from "lucide-react";
 import type { Locale } from "@/lib/types";
-import { formatMoney } from "@/lib/data";
+import { formatMoney } from "@/lib/money";
 import { t } from "@/lib/i18n";
 import { useCart } from "@/lib/cart-context";
 import { EmptyState } from "@/components/empty-state";

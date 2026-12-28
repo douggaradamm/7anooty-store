@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Image as ImageIcon } from "lucide-react";
 import type { Locale, Product } from "@/lib/types";
-import { formatMoney } from "@/lib/data";
+import { formatMoney } from "@/lib/money";
 import { t } from "@/lib/i18n";
 
 export function ProductCard({ product, locale, currency }: { product: Product; locale: Locale; currency: string }) {

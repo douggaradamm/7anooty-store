@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { placeOrderAction, type ActionState } from "@/app/actions";
 import { useCart } from "@/lib/cart-context";
-import { formatMoney } from "@/lib/data";
+import { formatMoney } from "@/lib/money";
 import type { Locale } from "@/lib/types";
 import { t } from "@/lib/i18n";
 
