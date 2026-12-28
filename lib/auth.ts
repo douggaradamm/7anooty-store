@@ -1,22 +1,26 @@
 import { redirect } from "next/navigation";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getAdminRole } from "@/lib/admin-session";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 export async function getAdminSession() {
-  const client = await createServerSupabaseClient();
-  if (!client) return null;
-  const { data: { user } } = await client.auth.getUser();
-  if (!user) return null;
-  const { data: membership } = await client.from("admin_members").select("role").eq("user_id", user.id).maybeSingle();
-  return membership?.role === "admin" ? { client, user } : null;
+  const role = await getAdminRole();
+  if (!role) return null;
+  return { role, user: { id: `code-${role}`, email: role === "admin" ? "Administrator" : "Kill switch" } };
 }
 
 export async function requireAdmin() {
-  const client = await createServerSupabaseClient();
+  const session = await getAdminSession();
+  if (!session || session.role !== "admin") redirect("/admin/login");
+  const client = createAdminSupabaseClient();
   if (!client) redirect("/admin/login?error=config");
-  const { data: { user } } = await client.auth.getUser();
-  if (!user) redirect("/admin/login");
-  const { data: membership } = await client.from("admin_members")
-    .select("role").eq("user_id", user.id).maybeSingle();
-  if (membership?.role !== "admin") redirect("/admin/login?error=unauthorized");
-  return { client, user };
+  return { client, user: session.user };
 }
+
+export async function requireKillswitch() {
+  const session = await getAdminSession();
+  if (!session || session.role !== "killswitch") redirect("/admin/login");
+  const client = createAdminSupabaseClient();
+  if (!client) redirect("/admin/login?error=config");
+  return { client };
+}
+

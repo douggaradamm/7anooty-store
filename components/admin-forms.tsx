@@ -4,7 +4,6 @@ import { startTransition, useState, useActionState, type FormEvent } from "react
 import { Plus, Trash2, UploadCloud, X } from "lucide-react";
 import { saveProductAction, saveCategoryAction, saveHomepageAction, saveSettingsAction, type ActionState } from "@/app/actions";
 import { AssetField } from "@/components/asset-field";
-import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import type { Category, HomepageContent, Product, SiteSettings } from "@/lib/types";
 import type { Locale } from "@/lib/types";
 import { t } from "@/lib/i18n";
@@ -40,15 +39,15 @@ export function ProductEditor({ product, categories, locale }: { product?: Produ
     try {
       const uploaded = [];
       if (files.length) {
-        const supabase = createBrowserSupabaseClient();
         for (const file of files) {
           if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) throw new Error("Each image must be an image file up to 5 MB.");
-          const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-");
-          const path = "products/" + crypto.randomUUID() + "-" + safeName;
-          const { error } = await supabase.storage.from("store-assets").upload(path, file, { cacheControl: "3600", contentType: file.type });
-          if (error) throw error;
-          const { data } = supabase.storage.from("store-assets").getPublicUrl(path);
-          uploaded.push({ image_url: data.publicUrl, alt_text: file.name, position: images.length + uploaded.length });
+          const uploadForm = new FormData();
+          uploadForm.set("file", file);
+          uploadForm.set("prefix", "products");
+          const response = await fetch("/api/admin/upload", { method: "POST", body: uploadForm });
+          const result = await response.json() as { url?: string; error?: string };
+          if (!response.ok || !result.url) throw new Error(result.error || "Image upload failed.");
+          uploaded.push({ image_url: result.url, alt_text: file.name, position: images.length + uploaded.length });
         }
       }
       const formData = new FormData(form);
@@ -233,3 +232,4 @@ export function SettingsEditor({ settings, locale }: { settings: SiteSettings; l
     </form>
   );
 }
+

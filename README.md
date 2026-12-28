@@ -11,16 +11,16 @@ A Next.js App Router storefront and admin dashboard for a local store. It shows 
 ## Run locally
 
 1. Copy .env.example to .env.local.
-2. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY from Supabase project API settings.
+2. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY from Supabase project API settings, plus SUPABASE_SERVICE_ROLE_KEY for server-side admin operations.
 3. Run the SQL in supabase/schema.sql in the Supabase SQL Editor.
-4. Create the initial admin user manually in Supabase Authentication, then insert that user's UUID into public.admin_members using the SQL comment at the end of the schema file.
+4. Set ADMIN_ACCESS_CODE and KILLSWITCH_ACCESS_CODE to long, distinct server-only values.
 5. Install and run: npm install, then npm run dev.
 
-Open http://localhost:3000. The admin route is /admin; it redirects signed-out visitors to /admin/login.
+Open http://localhost:3000. Admin is available at /admin with a single access-code field; the regular code opens the dashboard and the kill-switch code opens /admin/kill-switch.
 
 ## Supabase setup
 
-The schema creates products, categories, images, variations, customers, orders, order items, site settings, homepage content, testimonials, newsletter signups, contact messages, and an admin membership table. It enables RLS on each table and adds a public read path only for published storefront content. Admin mutations require an authenticated user whose ID is in admin_members.
+The schema creates products, categories, images, variations, customers, orders, order items, site settings, homepage content, testimonials, newsletter signups, contact messages, and the maintenance-mode setting. It enables RLS on each table and adds a public read path only for published storefront content. Admin mutations run on the server through the service role after validating the signed access-code session.
 
 The store-assets bucket is public for image delivery and limits uploaded files to 5 MB and image formats. Only administrators can upload, update, or delete objects. Public buckets serve object URLs to visitors; they do not expose admin database operations.
 
@@ -35,7 +35,7 @@ The app does not claim to be connected until the Supabase environment variables 
 - /admin/content edits homepage copy, banners, and testimonials.
 - /admin/settings edits store identity, currency, language, contact details, links, delivery, and hours.
 
-Product and category images upload to Supabase Storage through the signed-in browser client. Database writes still pass through authenticated server actions and RLS.
+Product and category images upload through a server route that validates the admin session before using the service role key.
 
 ## Checkout behavior
 
@@ -47,6 +47,6 @@ English, French, and Arabic UI labels are included. Arabic sets document directi
 
 ## Important configuration note
 
-This workspace has no Supabase credentials yet. Until you configure the two variables above and run the SQL, live catalog writes, login, image uploads, and checkout persistence remain unavailable. Nothing is stored in a temporary product array.
+The public storefront hides admin links. Its route is /admin. The kill switch pauses public pages with a maintenance screen while preserving admin access. The starter catalog remains available as a preview until the Supabase project and server-only keys are configured.
 
 

@@ -3,5 +3,8 @@ import { getAdminSession } from "@/lib/auth";
 
 export default async function AdminPage() {
   const session = await getAdminSession();
-  redirect(session ? "/admin/overview" : "/admin/login");
+  if (session?.role === "admin") redirect("/admin/overview");
+  if (session?.role === "killswitch") redirect("/admin/kill-switch");
+  redirect("/admin/login");
 }
+

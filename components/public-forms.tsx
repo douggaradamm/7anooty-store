@@ -37,16 +37,15 @@ export function ContactForm({ locale }: { locale: Locale }) {
   );
 }
 
-export function AdminLoginForm({ nextPath, locale, initialError }: { nextPath: string; locale: Locale; initialError?: string }) {
+export function AdminLoginForm({ locale, initialError }: { locale: Locale; initialError?: string }) {
   const [state, action, pending] = useActionState(loginAdminAction, initialError ? { error: initialError } : initial);
   return (
     <form className="form-stack login-form" action={action}>
-      <input type="hidden" name="next" value={nextPath} />
-      <label className="field"><span>{t(locale, "email")}</span><input name="email" type="email" autoComplete="username" required maxLength={254} /></label>
-      <label className="field"><span>Password</span><input name="password" type="password" autoComplete="current-password" required minLength={8} maxLength={200} /></label>
+      <label className="field"><span>Access code</span><input name="access_code" type="password" autoComplete="one-time-code" required minLength={20} maxLength={200} /></label>
       {state.error && <p className="form-error" role="alert">{state.error}</p>}
       <button className="button button-dark" disabled={pending}>{pending ? t(locale, "loading") : t(locale, "signIn")}</button>
-      <p className="form-hint">Administrator accounts are created in Supabase. Public registration is disabled.</p>
+      <p className="form-hint">Private 7anooty access.</p>
     </form>
   );
 }
+

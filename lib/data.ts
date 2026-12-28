@@ -7,6 +7,7 @@ import {
   type SiteSettings,
 } from "@/lib/types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { STARTER_CATEGORIES, STARTER_PRODUCTS } from "@/lib/starter-products";
 
 export async function getSettings(): Promise<SiteSettings> {
@@ -81,7 +82,7 @@ export async function getProducts(options?: {
 }
 
 export async function getAllProductsForAdmin(search = ""): Promise<Product[]> {
-  const client = await createServerSupabaseClient();
+  const client = createAdminSupabaseClient();
   if (!client) return [];
   let query = client.from("products")
     .select("*, category:categories(id,name,slug), product_images(id,image_url,alt_text,position)")
@@ -108,7 +109,7 @@ export async function getFeaturedRelatedProducts(categoryId: string | null, exce
 }
 
 export async function getTestimonials(publishedOnly = true) {
-  const client = await createServerSupabaseClient();
+  const client = publishedOnly ? await createServerSupabaseClient() : createAdminSupabaseClient();
   if (!client) return [];
   let query = client.from("testimonials").select("id,customer_name,quote,attribution,is_published,position").order("position");
   if (publishedOnly) query = query.eq("is_published", true);

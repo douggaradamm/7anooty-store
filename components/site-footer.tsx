@@ -18,7 +18,6 @@ export async function SiteFooter() {
           <Link href="/shop">{t(locale, "shop")}</Link>
           <Link href="/about">{t(locale, "about")}</Link>
           <Link href="/contact">{t(locale, "contact")}</Link>
-          <Link href="/admin/login">{t(locale, "admin")} <ArrowUpRight size={13} /></Link>
         </div>
         <div className="footer-contact">
           {settings.city || settings.address
@@ -36,8 +35,8 @@ export async function SiteFooter() {
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} {settings.store_name}</span>
         <span>{settings.currency} · {formatMoney(0, settings.currency, locale).replace(/[0-9.,\s]/g, "")}</span>
-        <Link href="/admin/login">Store management <ArrowUpRight size={13} /></Link>
       </div>
     </footer>
   );
 }
+

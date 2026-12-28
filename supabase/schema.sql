@@ -228,8 +228,10 @@ create table if not exists public.site_settings (
   social_links jsonb not null default '{}'::jsonb,
   delivery_settings jsonb not null default '{}'::jsonb,
   opening_hours jsonb not null default '{}'::jsonb,
+  maintenance_mode boolean not null default false,
   updated_at timestamptz not null default now()
 );
+alter table public.site_settings add column if not exists maintenance_mode boolean not null default false;
 insert into public.site_settings (id, store_name, currency)
 values (1, '7anooty', 'MAD')
 on conflict (id) do nothing;
@@ -514,9 +516,6 @@ $$;
 revoke all on function public.place_store_order(jsonb, jsonb, numeric, text) from public;
 grant execute on function public.place_store_order(jsonb, jsonb, numeric, text) to anon, authenticated;
 
--- First administrator:
--- 1) Create the user manually in Supabase Authentication > Users > Add user.
--- 2) Copy that user's UUID and run:
--- insert into public.admin_members (user_id, role) values ('USER_UUID_HERE', 'admin');
--- The public app intentionally has no registration route.
+-- Store admin access codes and SUPABASE_SERVICE_ROLE_KEY only in server-side environment variables.
+-- The app validates signed access-code sessions before any service-role operation.
 

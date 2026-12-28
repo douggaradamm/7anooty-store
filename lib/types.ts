@@ -13,6 +13,7 @@ export type SiteSettings = {
   social_links: Record<string, string>;
   delivery_settings: { fee?: number; note?: string };
   opening_hours: Record<string, string>;
+  maintenance_mode: boolean;
 };
 
 export type HomepageContent = {
@@ -108,6 +109,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   social_links: {},
   delivery_settings: {},
   opening_hours: {},
+  maintenance_mode: false,
 };
 
 export const DEFAULT_HOMEPAGE: HomepageContent = {
@@ -120,3 +122,4 @@ export const DEFAULT_HOMEPAGE: HomepageContent = {
   footer_content: "",
   banners: [],
 };
+

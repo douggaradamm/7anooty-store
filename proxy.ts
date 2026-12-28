@@ -1,10 +1,11 @@
 import type { NextRequest } from "next/server";
-import { refreshSupabaseSession } from "@/lib/supabase/proxy";
+import { NextResponse } from "next/server";
 
 export async function proxy(request: NextRequest) {
-  return refreshSupabaseSession(request);
+  return NextResponse.next({ request });
 }
 
 export const config = {
   matcher: ["/admin/:path*"],
 };
+

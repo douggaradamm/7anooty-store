@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, requireKillswitch } from "@/lib/auth";
+import { clearAdminSession, matchesAccessCode, setAdminSession } from "@/lib/admin-session";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { DEFAULT_SETTINGS, type OrderStatus, type ProductImage } from "@/lib/types";
 
@@ -17,36 +18,40 @@ function parseJson<T>(value: FormDataEntryValue | null, fallback: T): T | null {
 }
 
 export async function loginAdminAction(_state: ActionState, formData: FormData): Promise<ActionState> {
-  const email = String(formData.get("email") || "").trim();
-  const password = String(formData.get("password") || "");
-  const nextPath = String(formData.get("next") || "/admin/overview");
-  if (!emailSchema.safeParse(email).success || password.length < 8 || password.length > 200) {
-    return { error: "Enter a valid email and password." };
+  const accessCode = String(formData.get("access_code") || "");
+  const adminCode = process.env.ADMIN_ACCESS_CODE;
+  const killswitchCode = process.env.KILLSWITCH_ACCESS_CODE;
+  if (!adminCode || !killswitchCode) return { error: "Admin access codes are not configured yet." };
+  if (accessCode.length < 20 || accessCode.length > 200) return { error: "Access code is incorrect." };
+
+  if (matchesAccessCode(accessCode, killswitchCode)) {
+    await setAdminSession("killswitch");
+    redirect("/admin/kill-switch");
   }
-
-  const client = await createServerSupabaseClient();
-  if (!client) return { error: "Supabase is not configured yet. Add the project URL and publishable key." };
-
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  if (error) return { error: "Sign-in failed. Check your email and password." };
-
-  const { data: { user } } = await client.auth.getUser();
-  const { data: member } = user
-    ? await client.from("admin_members").select("role").eq("user_id", user.id).maybeSingle()
-    : { data: null };
-
-  if (!member || member.role !== "admin") {
-    await client.auth.signOut();
-    return { error: "This account is not set up as a store administrator." };
+  if (matchesAccessCode(accessCode, adminCode)) {
+    await setAdminSession("admin");
+    redirect("/admin/overview");
   }
-
-  redirect(nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/admin/overview");
+  return { error: "Access code is incorrect." };
 }
 
 export async function logoutAdminAction() {
-  const client = await createServerSupabaseClient();
-  if (client) await client.auth.signOut();
+  await clearAdminSession();
   redirect("/admin/login");
+}
+
+export async function toggleMaintenanceModeAction() {
+  const { client } = await requireKillswitch();
+  const { data: settings, error: readError } = await client
+    .from("site_settings").select("maintenance_mode").eq("id", 1).maybeSingle();
+  if (readError || !settings) redirect("/admin/kill-switch?error=read");
+  const maintenanceMode = !settings.maintenance_mode;
+  const { error: updateError } = await client
+    .from("site_settings").update({ maintenance_mode: maintenanceMode }).eq("id", 1);
+  if (updateError) redirect("/admin/kill-switch?error=save");
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/kill-switch");
+  redirect(`/admin/kill-switch?state=${maintenanceMode ? "on" : "off"}`);
 }
 
 const productInput = z.object({
@@ -414,4 +419,5 @@ export async function updateOrderStatusAction(formData: FormData) {
   revalidatePath("/admin/overview");
   redirect(error ? "/admin/orders?error=update" : "/admin/orders?saved=1");
 }
+
 

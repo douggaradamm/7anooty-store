@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { ImagePlus, LoaderCircle } from "lucide-react";
-import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 
 export function AssetField({ name, label, initialUrl = "", prefix = "site" }: {
   name: string;
@@ -23,17 +22,13 @@ export function AssetField({ name, label, initialUrl = "", prefix = "site" }: {
     setError("");
     setBusy(true);
     try {
-      const supabase = createBrowserSupabaseClient();
-      const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-");
-      const path = prefix + "/" + crypto.randomUUID() + "-" + safeName;
-      const { error: uploadError } = await supabase.storage.from("store-assets").upload(path, file, {
-        cacheControl: "3600",
-        contentType: file.type,
-        upsert: false,
-      });
-      if (uploadError) throw uploadError;
-      const { data } = supabase.storage.from("store-assets").getPublicUrl(path);
-      setUrl(data.publicUrl);
+      const formData = new FormData();
+      formData.set("file", file);
+      formData.set("prefix", prefix);
+      const response = await fetch("/api/admin/upload", { method: "POST", body: formData });
+      const result = await response.json() as { url?: string; error?: string };
+      if (!response.ok || !result.url) throw new Error(result.error || "Image upload failed.");
+      setUrl(result.url);
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "Image upload failed.");
     } finally {
@@ -58,3 +53,4 @@ export function AssetField({ name, label, initialUrl = "", prefix = "site" }: {
     </div>
   );
 }
+

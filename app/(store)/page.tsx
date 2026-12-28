@@ -104,7 +104,6 @@ export default async function HomePage() {
             <p className="eyebrow">03 / STORE NOTE</p>
             <h2>{t(locale, "promotion")}</h2>
             <p>{t(locale, "emptyStoreBody")}</p>
-            <Link className="text-link" href="/admin/login">{t(locale, "admin")}<ArrowUpRight size={15} /></Link>
           </div>
         )}
       </section>
@@ -164,3 +163,4 @@ export default async function HomePage() {
     </main>
   );
 }
+
