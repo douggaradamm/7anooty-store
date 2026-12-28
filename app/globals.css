@@ -1135,3 +1135,25 @@ html, body { background: #000 !important; color: #f4f4f5; }
 }
 .button-light { color: #f4f4f5; border-color: #38383b; background: #121212; }
 .button-light:hover:not(:disabled) { border-color: #55555a; background: #191919; }
+
+.maintenance-page, .kill-switch-page {
+  display: grid; min-height: 100vh; place-content: center; justify-items: center; padding: 36px 22px;
+  color: #f4f4f5; background: #000; text-align: center;
+}
+.maintenance-brand-mark { width: 86px; height: 62px; margin-bottom: 29px; }
+.maintenance-page h1, .kill-switch-card h1 { margin: 0; font-family: var(--font-head); font-size: clamp(34px,6vw,58px); letter-spacing: -.06em; }
+.maintenance-page > p:last-child { max-width: 470px; margin: 14px 0 0; color: #a1a1aa; }
+.kill-switch-card {
+  width: min(450px,100%); padding: 36px; border: 1px solid #27272a; border-radius: 15px;
+  background: #0b0b0b; box-shadow: 0 26px 80px rgba(0,0,0,.55); text-align: start;
+}
+.kill-switch-mark { width: 56px; height: 36px; margin-bottom: 24px; }
+.kill-switch-card .eyebrow { margin-bottom: 12px; }
+.kill-switch-card h1 { font-size: 33px; }
+.kill-switch-card .login-copy { margin: 9px 0 22px; }
+.kill-switch-status { display: flex; align-items: center; gap: 10px; min-height: 43px; margin-bottom: 17px; color: #e4e4e7; }
+.kill-switch-status span { width: 9px; height: 9px; border-radius: 50%; background: #a1a1aa; }
+.kill-switch-status.is-paused span { background: #f4f4f5; }
+.kill-switch-signout { display: flex; justify-content: center; margin-top: 19px; }
+.kill-switch-signout button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 0; color: #a1a1aa; background: transparent; cursor: pointer; }
+.kill-switch-signout button:hover { color: #f4f4f5; }
